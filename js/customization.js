@@ -1,0 +1,4 @@
+R.preview=c=>{const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);const s=R.crawler('',R.colors[R.prefs.color],R.prefs.hat,210,75,0);for(let i=0;i<14;i++)s.seg[i]={x:200-i*9,y:75+Math.sin(i/2)*9};g.save();g.scale(1.3,1.3);g.translate(-30,-5);R.draw(g,s);g.restore()};
+R.picker=el=>{const make=(key,list)=>`<div class="pills">${list.map(v=>`<button data-k="${key}" data-v="${v}" aria-pressed="${R.prefs[key]===v}">${key==='color'?`<span class="sw" style="background:${R.colors[v]}"></span>`:''}${v}</button>`).join('')}</div>`;
+el.innerHTML='<canvas id="preview" width="340" height="140"></canvas>'+make('color',Object.keys(R.colors))+make('hat',R.hats);R.preview(R.$('preview'));
+el.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;R.prefs[b.dataset.k]=b.dataset.v;R.savePrefs();el.querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));R.preview(R.$('preview'))}};
