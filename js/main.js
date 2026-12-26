@@ -1,0 +1,10 @@
+(()=>{const $=R.$;$('play').onclick=()=>R.setup();
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();R.keys.add(k);if(!$('game').hidden&&(k.startsWith('arrow')||k===' '))e.preventDefault();if((k==='p'||k==='escape')&&!$('game').hidden)R.pause();document.querySelector(`[data-key="${k.replace('arrowup','w').replace('arrowleft','a').replace('arrowdown','s').replace('arrowright','d')}"]`)?.classList.add('on')});
+addEventListener('keyup',e=>{R.keys.delete(e.key.toLowerCase());document.querySelectorAll('kbd.on').forEach(x=>x.classList.remove('on'))});
+const away=()=>{R.keys.clear();R.btn=false;R.touch=null;if(!$('game').hidden&&$('modal').hidden)R.pause()};addEventListener('blur',away);document.addEventListener('visibilitychange',()=>document.hidden&&away());
+$('pause').onclick=e=>{R.pause();e.target.blur()};
+const snd=$('sound'),label=()=>{snd.textContent=R.prefs.sound?'Sound on':'Sound off';snd.setAttribute('aria-pressed',R.prefs.sound)};label();snd.onclick=()=>{R.prefs.sound=!R.prefs.sound;R.savePrefs();label();snd.classList.remove('squash');void snd.offsetWidth;snd.classList.add('squash');snd.blur()};
+const b=$('boost');b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);R.btn=true};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>R.btn=false;
+const j=$('joy'),n=j.firstChild,steer=e=>{const r=j.getBoundingClientRect(),x=e.clientX-r.x-60,y=e.clientY-r.y-60,l=Math.hypot(x,y),m=Math.min(1,40/(l||1));n.style.transform=`translate(${x*m}px,${y*m}px)`;if(l>8)R.touch=Math.atan2(y,x)};
+j.onpointerdown=e=>{j.setPointerCapture(e.pointerId);steer(e)};j.onpointermove=e=>{if(j.hasPointerCapture(e.pointerId))steer(e)};j.onpointerup=j.onpointercancel=()=>{R.touch=null;n.style.transform=''};
+const c=$('thumb').getContext('2d');c.fillStyle=c.createPattern(R.tile('grass'),'repeat');c.fillRect(0,0,640,400);[['#3b82f6','Crown',440,130,0],['#f58a2a','None',250,300,3.4],[R.colors[R.prefs.color],'Top Hat',330,210,-.5]].forEach(([col,hat,x,y,a])=>{const s=R.crawler('',col,hat,x,y,a);R.grow(s,6);s.seg.forEach((p,i)=>{p.y+=Math.sin(i/2)*14;p.x=x-i*7*Math.cos(a)});R.draw(c,s)})})();
